@@ -70,24 +70,35 @@
       padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .num-otp-grid {
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px; align-items: stretch;
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 10px; align-items: stretch;
     }
-    .num-box { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .num-box { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
     .meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
     .otp-box {
       background: var(--otp-bg); border: 1.5px solid var(--otp-border); color: var(--otp-text);
-      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: center;
-      font-weight: 800; font-size: 15px; cursor: pointer; word-break: break-word;
+      border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 6px;
     }
-    .otp-lbl { font-size: 10px; text-transform: uppercase; opacity: 0.75; margin-bottom: 3px; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .otp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .otp-lbl { font-size: 10px; text-transform: uppercase; font-weight: 800; opacity: 0.8; }
+    .otp-copy-mini {
+      border: 0; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+      background: #16a34a; color: #fff; cursor: pointer;
+    }
+    .otp-code { font-size: 22px; font-weight: 900; letter-spacing: 1px; line-height: 1.1; }
+    .otp-msg { font-size: 11px; line-height: 1.3; opacity: 0.9; word-break: break-word; max-height: 68px; overflow-y: auto; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn-primary {
-      border: 0; border-radius: 12px; padding: 11px; background: var(--primary);
-      color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      border: 0; border-radius: 12px; padding: 11px 8px; background: var(--primary);
+      color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-success {
+      border: 0; border-radius: 12px; padding: 11px 8px; background: #16a34a;
+      color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
     }
     .btn-soft {
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: #f8fafc;
-      color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px 8px; background: #f8fafc;
+      color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
     .auth-row { display: flex; gap: 8px; margin-top: 8px; }
     input {
@@ -106,23 +117,28 @@
     .nav-btn.active { color: var(--primary); background: #eff6ff; }
     .hist-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .hist-item:last-child { border-bottom: 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 50; opacity: 0; transition: 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">Voltx SMS Hub</div>
-    <button class="pill" onclick="toggleKeyBox()">API Key</button>
+    <button class="pill" onclick="toggleKeyBox()">Override Key</button>
   </div>
 
   <div id="keyCard" class="card hidden">
-    <div class="section-title">mauthapi Key</div>
+    <div class="section-title">Custom mauthapi Key</div>
     <div class="auth-row">
-      <input id="apiKeyInput" type="password" placeholder="আপনার mauthapi key বসান" />
+      <input id="apiKeyInput" type="password" placeholder="অন্য key বসাতে চাইলে লিখুন" />
       <button class="btn-primary" onclick="saveKeyAndLoad()">Save & Load</button>
     </div>
   </div>
 
-  <!-- HOME VIEW -->
   <div id="viewHome">
     <div class="card">
       <div class="tabs" id="serviceTabs"></div>
@@ -134,7 +150,7 @@
         <button class="back-btn" onclick="loadLiveAccess()">Refresh</button>
       </div>
       <div id="rangesList" class="range-list">
-        <div class="meta">API Key দিয়ে Load করুন বা Refresh চাপুন।</div>
+        <div class="meta">Ranges লোড হচ্ছে...</div>
       </div>
     </div>
 
@@ -148,19 +164,23 @@
           <div id="activeNum" class="num-box">—</div>
           <div id="activeMeta" class="meta">Range সিলেক্ট করুন</div>
         </div>
-        <div class="otp-box" onclick="copyOtp()">
-          <div class="otp-lbl">Live OTP</div>
-          <div id="otpText">Waiting...</div>
+        <div class="otp-box">
+          <div class="otp-top">
+            <span class="otp-lbl">Live OTP</span>
+            <button class="otp-copy-mini" onclick="copyOtp(event)">Copy</button>
+          </div>
+          <div id="otpCode" class="otp-code">—</div>
+          <div id="otpMsg" class="otp-msg">Waiting for SMS...</div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn-primary" onclick="getNumber()">Change Number</button>
-        <button class="btn-soft" onclick="copyNumber()">Copy Number</button>
+        <button class="btn-primary" onclick="getNumber()">Change</button>
+        <button class="btn-soft" onclick="copyNumber()">Copy No.</button>
+        <button class="btn-success" onclick="copyOtp()">Copy OTP</button>
       </div>
     </div>
   </div>
 
-  <!-- HISTORY VIEW -->
   <div id="viewHistory" class="card hidden">
     <div class="section-head">
       <div class="section-title">Recent OTP History</div>
@@ -169,13 +189,14 @@
     <div id="historyList" class="meta">কোনো OTP হিস্ট্রি নেই।</div>
   </div>
 
-  <!-- GROUP VIEW -->
   <div id="viewGroup" class="card hidden">
     <div class="section-title">Support & Updates</div>
     <p class="meta" style="margin-top:8px;">
       সার্ভিস ট্যাব থেকে WhatsApp, Telegram, IMO বা অন্য রেঞ্জ বেছে নিয়ে সরাসরি নম্বর ও লাইভ OTP পাবেন।
     </p>
   </div>
+
+  <div id="toast" class="toast">Copied!</div>
 
   <div class="bottom-nav">
     <button id="navHome" class="nav-btn active" onclick="switchTab('home')">Home</button>
@@ -189,16 +210,59 @@
     tg?.expand();
 
     const API_BASE = "https://api.2oo9.cloud/MXS47FLFX0U/tnevs/@public/api";
+    const DEFAULT_MAUTHAPI = "M47YM3SUBFW";
     const MAIN_SERVICES = ["All", "WhatsApp", "Telegram", "IMO", "Other"];
 
     let allRanges = [];
     let currentTab = "All";
     let selectedRange = null;
     let activeDigits = "";
+    let latestOtpCode = "";
     let otpTimer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      tg?.HapticFeedback?.notificationOccurred("success");
+    }
+
+    async function copyText(text, label) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${label} copied`);
+        return;
+      } catch {}
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} copied`);
+      } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function extractOtpCode(message) {
+      const msg = String(message || "");
+      const m = msg.match(/(?:code|otp|pin|verification)[^0-9]{0,12}(\d{4,8})/i) || msg.match(/\b(\d{4,8})\b/);
+      return m ? m[1] : "";
+    }
 
     function getKey() {
-      return document.getElementById("apiKeyInput").value.trim() || sessionStorage.getItem("mauthapi") || "";
+      return (
+        document.getElementById("apiKeyInput").value.trim() ||
+        localStorage.getItem("mauthapi") ||
+        DEFAULT_MAUTHAPI
+      );
     }
 
     function toggleKeyBox() {
@@ -207,7 +271,8 @@
 
     function saveKeyAndLoad() {
       const k = document.getElementById("apiKeyInput").value.trim();
-      if (k) sessionStorage.setItem("mauthapi", k);
+      if (k) localStorage.setItem("mauthapi", k);
+      else localStorage.removeItem("mauthapi");
       document.getElementById("keyCard").classList.add("hidden");
       loadLiveAccess();
     }
@@ -238,11 +303,10 @@
 
     function renderServiceTabs() {
       const extra = [...new Set(allRanges.map(r => r.group))].filter(g => !MAIN_SERVICES.includes(g));
-      const tabs = [...MAIN_SERVICES.slice(0, 4), ...extra, "Other"];
-      const uniqueTabs = [...new Set(tabs)];
+      const tabs = [...new Set([...MAIN_SERVICES.slice(0, 4), ...extra, "Other"])];
       const wrap = document.getElementById("serviceTabs");
       wrap.innerHTML = "";
-      uniqueTabs.forEach(t => {
+      tabs.forEach(t => {
         const btn = document.createElement("button");
         btn.className = `tab ${currentTab === t ? "active" : ""}`;
         btn.textContent = t;
@@ -327,8 +391,10 @@
       if (!selectedRange) return;
       clearInterval(otpTimer);
       activeDigits = "";
+      latestOtpCode = "";
       document.getElementById("activeNum").textContent = "Allocating...";
-      document.getElementById("otpText").textContent = "Waiting...";
+      document.getElementById("otpCode").textContent = "—";
+      document.getElementById("otpMsg").textContent = "Waiting for SMS...";
       try {
         const json = await apiReq("/getnum", "POST", { rid: selectedRange.rid });
         if (json?.meta?.code !== 200 || !json?.data) {
@@ -356,7 +422,10 @@
         if (activeDigits) {
           const match = otps.find(o => String(o.number || "").replace(/\D/g, "") === activeDigits);
           if (match?.message) {
-            document.getElementById("otpText").textContent = match.message;
+            const code = extractOtpCode(match.message);
+            latestOtpCode = code || match.message;
+            document.getElementById("otpCode").textContent = code || "OTP";
+            document.getElementById("otpMsg").textContent = match.message;
           }
         }
         if (renderHistory || !document.getElementById("viewHistory").classList.contains("hidden")) {
@@ -364,9 +433,10 @@
           if (!otps.length) {
             hBox.textContent = "কোনো OTP নেই।";
           } else {
-            hBox.innerHTML = otps.slice(0, 20).map(o =>
-              `<div class="hist-item"><strong>${o.number}</strong><div class="meta">${o.message}</div></div>`
-            ).join("");
+            hBox.innerHTML = otps.slice(0, 20).map(o => {
+              const code = extractOtpCode(o.message);
+              return `<div class="hist-item"><strong>${o.number}</strong>${code ? ` • <span style="color:#16a34a;font-weight:800;">${code}</span>` : ""}<div class="meta">${o.message}</div></div>`;
+            }).join("");
           }
         }
       } catch {}
@@ -374,18 +444,14 @@
 
     function copyNumber() {
       const t = document.getElementById("activeNum").textContent;
-      if (t && t !== "—" && t !== "Allocating...") {
-        navigator.clipboard?.writeText(t);
-        tg?.HapticFeedback?.notificationOccurred("success");
-      }
+      if (t && t !== "—" && t !== "Allocating...") copyText(t, "Number");
     }
 
-    function copyOtp() {
-      const t = document.getElementById("otpText").textContent;
-      if (t && t !== "Waiting...") {
-        navigator.clipboard?.writeText(t);
-        tg?.HapticFeedback?.notificationOccurred("success");
-      }
+    function copyOtp(e) {
+      e?.stopPropagation();
+      const fallbackMsg = document.getElementById("otpMsg").textContent;
+      const toCopy = latestOtpCode || (fallbackMsg !== "Waiting for SMS..." ? fallbackMsg : "");
+      if (toCopy) copyText(toCopy, "OTP");
     }
 
     function switchTab(tab) {
@@ -396,13 +462,9 @@
       if (tab === "history") pollOtp(true);
     }
 
-    const saved = sessionStorage.getItem("mauthapi");
-    if (saved) {
-      document.getElementById("apiKeyInput").value = saved;
-      loadLiveAccess();
-    } else {
-      document.getElementById("keyCard").classList.remove("hidden");
-    }
+    const saved = localStorage.getItem("mauthapi");
+    if (saved) document.getElementById("apiKeyInput").value = saved;
+    loadLiveAccess();
   </script>
 </body>
 </html>
