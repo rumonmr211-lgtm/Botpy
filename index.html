@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltx SMS Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #eef3fb;
+      --card: #ffffff;
+      --primary: #1d6ef2;
+      --primary-dark: #1553b8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #1d6ef2 0%, #1d6ef2 150px, var(--bg) 150px);
+      color: var(--text);
+      padding: 14px 14px 84px;
+    }
+    .header {
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .header h1 { margin: 0; font-size: 18px; }
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .srv-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .srv-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .num-box { font-size: 20px; font-weight: 700; margin: 8px 0; }
+    .timer {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    button.primary, button.secondary {
+      flex: 1;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    .otp-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .otp-code { font-size: 26px; font-weight: 800; color: var(--success); letter-spacing: 3px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: none;
+      z-index: 99;
+    }
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 0;
+    }
+    .nav button { background: none; border: 0; font-weight: 600; color: var(--muted); padding: 6px; }
+    .nav button.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Voltx SMS Hub</h1>
+    <span class="badge" id="userBadge">Guest</span>
+  </div>
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:8px;">সার্ভিস সিলেক্ট করুন</div>
+    <div class="grid" id="services">
+      <button class="srv-btn active" data-srv="WhatsApp">WhatsApp</button>
+      <button class="srv-btn" data-srv="Telegram">Telegram</button>
+      <button class="srv-btn" data-srv="TikTok">TikTok</button>
+      <button class="srv-btn" data-srv="Facebook">Facebook</button>
+      <button class="srv-btn" data-srv="Instagram">Instagram</button>
+      <button class="srv-btn" data-srv="Other">Other</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="muted">Active Number</span>
+      <span class="timer" id="timer">15:00</span>
+    </div>
+    <div class="num-box" id="activeNumber">নাম্বার নিতে নিচে চাপুন</div>
+    <div class="muted" id="orderMeta">Order ID: -</div>
+    <div class="actions">
+      <button class="primary" onclick="requestNumber(false)">Get Number</button>
+      <button class="secondary" onclick="requestNumber(true)">Change</button>
+      <button class="secondary" onclick="copyText(currentNumber)">Copy</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <strong>Live OTP Inbox</strong>
+      <span class="muted" id="otpStatus">Waiting...</span>
+    </div>
+    <div class="otp-box" id="otpArea">
+      <div class="muted">এখনও কোনো OTP আসেনি। নাম্বার অ্যাক্টিভ থাকলে অটো চেক হচ্ছে।</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="nav">
+    <button class="active">Home</button>
+    <button onclick="showToast('API যুক্ত করলে History আসবে')">History</button>
+    <button onclick="openGroup()">Group</button>
+  </div>
+
+  <script>
+    // আপনার Python সার্ভারের HTTPS লিংক থাকলে এখানে বসান (না থাকলে ডেমো মোডে কাজ করবে)
+    const API_BASE = "";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const initData = tg?.initData || "";
+    const user = tg?.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById("userBadge").textContent = user.first_name || user.id;
+    }
+
+    let selectedService = "WhatsApp";
+    let currentOrderId = null;
+    let currentNumber = "";
+    let timerInterval = null;
+    let pollInterval = null;
+
+    document.querySelectorAll(".srv-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".srv-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedService = btn.dataset.srv;
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 1800);
+    }
+
+    function copyText(val) {
+      if (!val) return showToast("কপি করার মতো কিছু নেই");
+      navigator.clipboard?.writeText(val);
+      showToast("Copied: " + val);
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timerInterval);
+      let left = seconds;
+      const el = document.getElementById("timer");
+      const tick = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        el.textContent = `${m}:${s}`;
+        if (left <= 0) clearInterval(timerInterval);
+        left--;
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function renderDemoOtp() {
+      document.getElementById("otpStatus").textContent = "Demo Code";
+      document.getElementById("otpArea").innerHTML = `
+        <div class="row">
+          <div class="otp-code">482910</div>
+          <button class="secondary" onclick="copyText('482910')">Copy OTP</button>
+        </div>
+        <div class="muted" style="margin-top:6px;">API_BASE বসালে আসল OTP এখানে আসবে।</div>
+      `;
+    }
+
+    async function requestNumber(isChange) {
+      if (!API_BASE) {
+        currentOrderId = "DEMO-" + Math.floor(1000 + Math.random() * 9000);
+        currentNumber = "+2250" + Math.floor(10000000 + Math.random() * 89999999);
+        document.getElementById("activeNumber").textContent = currentNumber;
+        document.getElementById("orderMeta").textContent = `Order ID: ${currentOrderId} • ${selectedService} (Demo)`;
+        startTimer(900);
+        setTimeout(renderDemoOtp, 2000);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/number`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": initData
+          },
+          body: JSON.stringify({
+            service: selectedService,
+            replace_order_id: isChange ? currentOrderId : null
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.detail || "Error");
+
+        currentOrderId = data.order_id;
+        currentNumber = data.number;
+        document.getElementById("activeNumber").textContent = currentNumber;
+        document.getElementById("orderMeta").textContent = `Order ID: ${currentOrderId} • ${selectedService}`;
+        startTimer(data.expires_in || 900);
+        startOtpPolling();
+      } catch (_) {
+        showToast("API কানেক্ট হয়নি");
+      }
+    }
+
+    function startOtpPolling() {
+      clearInterval(pollInterval);
+      document.getElementById("otpStatus").textContent = "Waiting...";
+      pollInterval = setInterval(async () => {
+        if (!currentOrderId || !API_BASE) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/otp/${currentOrderId}`, {
+            headers: { "X-Telegram-Init-Data": initData }
+          });
+          const data = await res.json();
+          if (data.otp) {
+            document.getElementById("otpStatus").textContent = "Received";
+            document.getElementById("otpArea").innerHTML = `
+              <div class="row">
+                <div class="otp-code">${data.otp}</div>
+                <button class="secondary" onclick="copyText('${data.otp}')">Copy OTP</button>
+              </div>
+              <div class="muted" style="margin-top:6px;">${data.raw_text || ""}</div>
+            `;
+            clearInterval(pollInterval);
+          }
+        } catch (_) {}
+      }, 3000);
+    }
+
+    function openGroup() {
+      const url = "https://t.me/your_otp_group";
+      tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
