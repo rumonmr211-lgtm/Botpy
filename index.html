@@ -6,53 +6,181 @@
   <title>Voltx SMS Hub</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #eef3fb; color: #0f172a; }
-    .top { background: #1d6ef2; color: #fff; padding: 14px 16px; font-weight: 700; }
-    .wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: #fff; border-radius: 14px; padding: 12px; border: 1px solid #e2e8f0; }
-    input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 6px; }
-    .range-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #dbeafe; border-radius: 10px; margin-top: 8px; cursor: pointer; background: #f8fbff; }
-    .range-item.active { border-color: #1d6ef2; background: #e8f1ff; }
-    .num-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .num-box { font-size: 17px; font-weight: 700; }
-    .otp-box { min-width: 120px; max-width: 55%; text-align: left; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; color: #166534; font-weight: 700; font-size: 13px; word-break: break-word; }
-    button { border: 0; border-radius: 10px; padding: 9px 12px; background: #1d6ef2; color: #fff; font-weight: 600; cursor: pointer; }
-    .muted { color: #64748b; font-size: 12px; }
+    :root {
+      --bg: #eef3fb;
+      --card: #ffffff;
+      --primary: #1d6ef2;
+      --primary-dark: #1553b8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --otp-bg: #ecfdf5;
+      --otp-border: #86efac;
+      --otp-text: #166534;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary) 130px, var(--bg) 130px);
+      color: var(--text);
+      padding: 14px 14px 82px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      color: #fff; margin-bottom: 14px;
+    }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .pill {
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 14px;
+      border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(15,23,42,0.06);
+      margin-bottom: 12px;
+    }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .section-title { font-size: 14px; font-weight: 800; }
+    .range-list { display: flex; flex-direction: column; gap: 8px; }
+    .range-card {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 14px; border: 1px solid #dbeafe;
+      background: #f8fbff; cursor: pointer; transition: 0.15s;
+    }
+    .range-card:active { transform: scale(0.99); background: #e8f1ff; border-color: var(--primary); }
+    .range-prefix { font-size: 15px; font-weight: 800; }
+    .range-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: #e8f1ff; color: var(--primary-dark);
+    }
+    .num-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .back-btn {
+      background: #eff6ff; color: var(--primary-dark); border: 1px solid #bfdbfe;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .num-otp-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px; align-items: stretch;
+    }
+    .num-box { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .otp-box {
+      background: var(--otp-bg); border: 1.5px solid var(--otp-border); color: var(--otp-text);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: center;
+      font-weight: 800; font-size: 15px; cursor: pointer; word-break: break-word;
+    }
+    .otp-lbl { font-size: 10px; text-transform: uppercase; opacity: 0.75; margin-bottom: 3px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .btn-primary {
+      border: 0; border-radius: 12px; padding: 11px; background: var(--primary);
+      color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-soft {
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: #f8fafc;
+      color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .auth-row { display: flex; gap: 8px; margin-top: 8px; }
+    input {
+      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 13px;
+    }
+    .hidden { display: none !important; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 20;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); background: #eff6ff; }
+    .hist-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .hist-item:last-child { border-bottom: 0; }
   </style>
 </head>
 <body>
-  <div class="top">Voltx SMS Hub</div>
-  <div class="wrap">
+  <div class="topbar">
+    <div class="brand">Voltx SMS Hub</div>
+    <button class="pill" onclick="toggleKeyBox()">API Key</button>
+  </div>
+
+  <div id="keyCard" class="card hidden">
+    <div class="section-title">mauthapi Key</div>
+    <div class="auth-row">
+      <input id="apiKeyInput" type="password" placeholder="আপনার mauthapi key বসান" />
+      <button class="btn-primary" onclick="saveKeyAndLoad()">Save & Load</button>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="viewHome">
     <div class="card">
-      <div class="muted">mauthapi Key (session/local only)</div>
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <input id="apiKeyInput" type="password" placeholder="MAB12CD34EF..." style="margin-top:0;" />
-        <button onclick="saveKeyAndLoad()">Load</button>
+      <div class="tabs" id="serviceTabs"></div>
+    </div>
+
+    <div id="rangesSection" class="card">
+      <div class="section-head">
+        <div class="section-title" id="rangesTitle">Active Ranges</div>
+        <button class="back-btn" onclick="loadLiveAccess()">Refresh</button>
+      </div>
+      <div id="rangesList" class="range-list">
+        <div class="meta">API Key দিয়ে Load করুন বা Refresh চাপুন।</div>
       </div>
     </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Active Ranges</strong>
-        <button onclick="loadLiveAccess()">Refresh</button>
+    <div id="numberSection" class="card hidden">
+      <div class="num-header">
+        <button class="back-btn" onclick="backToRanges()">← Ranges</button>
+        <span class="badge" id="activeServiceBadge">Service</span>
       </div>
-      <div id="rangesList" class="muted" style="margin-top:8px;">API key দিয়ে Load চাপুন।</div>
-    </div>
-
-    <div class="card">
-      <div class="muted" style="margin-bottom:6px;">Number &amp; Live OTP</div>
-      <div class="num-row">
+      <div class="num-otp-grid">
         <div>
           <div id="activeNum" class="num-box">—</div>
-          <div id="activeMeta" class="muted">Range সিলেক্ট করুন</div>
+          <div id="activeMeta" class="meta">Range সিলেক্ট করুন</div>
         </div>
-        <div id="otpBox" class="otp-box" onclick="copyOtp()">Waiting...</div>
+        <div class="otp-box" onclick="copyOtp()">
+          <div class="otp-lbl">Live OTP</div>
+          <div id="otpText">Waiting...</div>
+        </div>
       </div>
-      <div style="margin-top:10px;display:flex;gap:8px;">
-        <button onclick="getNumber()">Change Number</button>
-        <button onclick="copyNumber()">Copy Number</button>
+      <div class="actions">
+        <button class="btn-primary" onclick="getNumber()">Change Number</button>
+        <button class="btn-soft" onclick="copyNumber()">Copy Number</button>
       </div>
     </div>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="viewHistory" class="card hidden">
+    <div class="section-head">
+      <div class="section-title">Recent OTP History</div>
+      <button class="back-btn" onclick="pollOtp(true)">Sync</button>
+    </div>
+    <div id="historyList" class="meta">কোনো OTP হিস্ট্রি নেই।</div>
+  </div>
+
+  <!-- GROUP VIEW -->
+  <div id="viewGroup" class="card hidden">
+    <div class="section-title">Support & Updates</div>
+    <p class="meta" style="margin-top:8px;">
+      সার্ভিস ট্যাব থেকে WhatsApp, Telegram, IMO বা অন্য রেঞ্জ বেছে নিয়ে সরাসরি নম্বর ও লাইভ OTP পাবেন।
+    </p>
+  </div>
+
+  <div class="bottom-nav">
+    <button id="navHome" class="nav-btn active" onclick="switchTab('home')">Home</button>
+    <button id="navHistory" class="nav-btn" onclick="switchTab('history')">History</button>
+    <button id="navGroup" class="nav-btn" onclick="switchTab('group')">Group</button>
   </div>
 
   <script>
@@ -61,8 +189,11 @@
     tg?.expand();
 
     const API_BASE = "https://api.2oo9.cloud/MXS47FLFX0U/tnevs/@public/api";
-    let selectedRid = null;
-    let selectedLabel = "";
+    const MAIN_SERVICES = ["All", "WhatsApp", "Telegram", "IMO", "Other"];
+
+    let allRanges = [];
+    let currentTab = "All";
+    let selectedRange = null;
     let activeDigits = "";
     let otpTimer = null;
 
@@ -70,10 +201,28 @@
       return document.getElementById("apiKeyInput").value.trim() || sessionStorage.getItem("mauthapi") || "";
     }
 
+    function toggleKeyBox() {
+      document.getElementById("keyCard").classList.toggle("hidden");
+    }
+
     function saveKeyAndLoad() {
       const k = document.getElementById("apiKeyInput").value.trim();
       if (k) sessionStorage.setItem("mauthapi", k);
+      document.getElementById("keyCard").classList.add("hidden");
       loadLiveAccess();
+    }
+
+    function normalizeService(sid) {
+      const s = String(sid || "").trim();
+      const low = s.toLowerCase();
+      if (low.includes("whats")) return "WhatsApp";
+      if (low.includes("tele")) return "Telegram";
+      if (low.includes("imo")) return "IMO";
+      return s || "Other";
+    }
+
+    function toRid(rangeStr) {
+      return String(rangeStr).replace(/XXX$/i, "").replace(/\D/g, "");
     }
 
     async function apiReq(path, method = "GET", body = null) {
@@ -81,59 +230,107 @@
       const res = await fetch(`${API_BASE}${path}`, {
         method,
         cache: "no-store",
-        headers: {
-          "Content-Type": "application/json",
-          "mauthapi": key
-        },
+        headers: { "Content-Type": "application/json", "mauthapi": key },
         body: body ? JSON.stringify(body) : null
       });
       return res.json();
     }
 
-    function toRid(rangeStr) {
-      return String(rangeStr).replace(/XXX$/i, "").replace(/\D/g, "");
+    function renderServiceTabs() {
+      const extra = [...new Set(allRanges.map(r => r.group))].filter(g => !MAIN_SERVICES.includes(g));
+      const tabs = [...MAIN_SERVICES.slice(0, 4), ...extra, "Other"];
+      const uniqueTabs = [...new Set(tabs)];
+      const wrap = document.getElementById("serviceTabs");
+      wrap.innerHTML = "";
+      uniqueTabs.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = `tab ${currentTab === t ? "active" : ""}`;
+        btn.textContent = t;
+        btn.onclick = () => {
+          currentTab = t;
+          renderServiceTabs();
+          renderRanges();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderRanges() {
+      const box = document.getElementById("rangesList");
+      const list = currentTab === "All"
+        ? allRanges
+        : currentTab === "Other"
+          ? allRanges.filter(r => !["WhatsApp", "Telegram", "IMO"].includes(r.group))
+          : allRanges.filter(r => r.group === currentTab || r.rawSid.toLowerCase() === currentTab.toLowerCase());
+
+      document.getElementById("rangesTitle").textContent = `Active Ranges (${list.length})`;
+      if (!list.length) {
+        box.innerHTML = `<div class="meta">এই সার্ভিসে কোনো active range নেই।</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "range-card";
+        el.innerHTML = `
+          <div>
+            <div class="range-prefix">${item.range}</div>
+            <div class="range-sub">${item.rawSid} • rid: ${item.rid}</div>
+          </div>
+          <span class="badge">${item.group}</span>
+        `;
+        el.onclick = () => openRangeAndGetNumber(item);
+        box.appendChild(el);
+      });
     }
 
     async function loadLiveAccess() {
       const box = document.getElementById("rangesList");
-      box.textContent = "Ranges লোড হচ্ছে...";
+      box.innerHTML = `<div class="meta">Ranges লোড হচ্ছে...</div>`;
       try {
         const json = await apiReq("/liveaccess");
         if (json?.meta?.code !== 200) {
-          box.textContent = json?.message || "liveaccess এরর";
+          box.innerHTML = `<div class="meta">${json?.message || "liveaccess এরর"}</div>`;
           return;
         }
         const services = json?.data?.services || [];
-        box.innerHTML = "";
-        services.forEach((svc) => {
-          (svc.ranges || []).forEach((rng) => {
-            const rid = toRid(rng);
-            const el = document.createElement("div");
-            el.className = "range-item";
-            el.innerHTML = `<div><strong>${rng}</strong><div class="muted">${svc.sid || "Service"} • rid: ${rid}</div></div><span>›</span>`;
-            el.onclick = () => {
-              document.querySelectorAll(".range-item").forEach(x => x.classList.remove("active"));
-              el.classList.add("active");
-              selectedRid = rid;
-              selectedLabel = `${svc.sid || ""} (${rng})`;
-              getNumber();
-            };
-            box.appendChild(el);
+        allRanges = [];
+        services.forEach(svc => {
+          const rawSid = svc.sid || "Other";
+          const group = normalizeService(rawSid);
+          (svc.ranges || []).forEach(rng => {
+            allRanges.push({ range: rng, rid: toRid(rng), rawSid, group });
           });
         });
-        if (!box.children.length) box.textContent = "কোনো active range নেই।";
+        renderServiceTabs();
+        renderRanges();
       } catch (e) {
-        box.textContent = `CORS/Network error: ${e.message}`;
+        box.innerHTML = `<div class="meta">Error: ${e.message}</div>`;
       }
     }
 
-    async function getNumber() {
-      if (!selectedRid) return;
+    async function openRangeAndGetNumber(item) {
+      selectedRange = item;
+      document.getElementById("rangesSection").classList.add("hidden");
+      document.getElementById("numberSection").classList.remove("hidden");
+      document.getElementById("activeServiceBadge").textContent = `${item.rawSid} • ${item.range}`;
+      await getNumber();
+    }
+
+    function backToRanges() {
       clearInterval(otpTimer);
+      document.getElementById("numberSection").classList.add("hidden");
+      document.getElementById("rangesSection").classList.remove("hidden");
+    }
+
+    async function getNumber() {
+      if (!selectedRange) return;
+      clearInterval(otpTimer);
+      activeDigits = "";
       document.getElementById("activeNum").textContent = "Allocating...";
-      document.getElementById("otpBox").textContent = "Waiting...";
+      document.getElementById("otpText").textContent = "Waiting...";
       try {
-        const json = await apiReq("/getnum", "POST", { rid: selectedRid });
+        const json = await apiReq("/getnum", "POST", { rid: selectedRange.rid });
         if (json?.meta?.code !== 200 || !json?.data) {
           document.getElementById("activeNum").textContent = json?.message || "Out of stock";
           return;
@@ -142,7 +339,8 @@
         const full = d.full_number || "";
         activeDigits = d.no_plus_number || full.replace(/\D/g, "");
         document.getElementById("activeNum").textContent = full || activeDigits;
-        document.getElementById("activeMeta").textContent = `${selectedLabel} • ${d.country || ""} ${d.operator || ""}`;
+        document.getElementById("activeMeta").textContent =
+          `${selectedRange.rawSid} (${selectedRange.range}) • ${d.country || ""} ${d.operator || ""}`;
         pollOtp();
         otpTimer = setInterval(pollOtp, 5000);
       } catch (e) {
@@ -151,32 +349,59 @@
       }
     }
 
-    async function pollOtp() {
-      if (!activeDigits) return;
+    async function pollOtp(renderHistory = false) {
       try {
         const json = await apiReq("/success-otp");
         const otps = json?.data?.otps || [];
-        const match = otps.find(o => String(o.number || "").replace(/\D/g, "") === activeDigits);
-        if (match?.message) {
-          document.getElementById("otpBox").textContent = match.message;
+        if (activeDigits) {
+          const match = otps.find(o => String(o.number || "").replace(/\D/g, "") === activeDigits);
+          if (match?.message) {
+            document.getElementById("otpText").textContent = match.message;
+          }
+        }
+        if (renderHistory || !document.getElementById("viewHistory").classList.contains("hidden")) {
+          const hBox = document.getElementById("historyList");
+          if (!otps.length) {
+            hBox.textContent = "কোনো OTP নেই।";
+          } else {
+            hBox.innerHTML = otps.slice(0, 20).map(o =>
+              `<div class="hist-item"><strong>${o.number}</strong><div class="meta">${o.message}</div></div>`
+            ).join("");
+          }
         }
       } catch {}
     }
 
     function copyNumber() {
       const t = document.getElementById("activeNum").textContent;
-      if (t && t !== "—") navigator.clipboard?.writeText(t);
+      if (t && t !== "—" && t !== "Allocating...") {
+        navigator.clipboard?.writeText(t);
+        tg?.HapticFeedback?.notificationOccurred("success");
+      }
     }
 
     function copyOtp() {
-      const t = document.getElementById("otpBox").textContent;
-      if (t && t !== "Waiting...") navigator.clipboard?.writeText(t);
+      const t = document.getElementById("otpText").textContent;
+      if (t && t !== "Waiting...") {
+        navigator.clipboard?.writeText(t);
+        tg?.HapticFeedback?.notificationOccurred("success");
+      }
+    }
+
+    function switchTab(tab) {
+      ["home", "history", "group"].forEach(t => {
+        document.getElementById("view" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      });
+      if (tab === "history") pollOtp(true);
     }
 
     const saved = sessionStorage.getItem("mauthapi");
     if (saved) {
       document.getElementById("apiKeyInput").value = saved;
       loadLiveAccess();
+    } else {
+      document.getElementById("keyCard").classList.remove("hidden");
     }
   </script>
 </body>
