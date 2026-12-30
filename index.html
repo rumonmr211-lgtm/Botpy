@@ -7,54 +7,121 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-dark: #1e3a8a;
+      --bg: #060913;
+      --card: rgba(17, 25, 45, 0.72);
+      --primary: #22d3ee;
+      --primary-dark: #a855f7;
       --accent: #38bdf8;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --otp-bg: #ecfdf5;
-      --otp-border: #34d399;
-      --otp-text: #065f46;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(94, 234, 212, 0.16);
+      --otp-bg: rgba(10, 15, 29, 0.68);
+      --otp-border: rgba(52, 211, 153, 0.45);
+      --otp-text: #34d399;
       --otp-btn: #059669;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.08), transparent 42%),
+        var(--bg);
       color: var(--text);
       padding: 0 0 84px;
+      min-height: 100vh;
     }
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
       color: #fff;
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0284c7 100%);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
       padding: 15px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.22);
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     .brand {
       font-size: 18px; font-weight: 800; letter-spacing: 0.3px;
       display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(90deg, #22d3ee, #a855f7, #34d399, #22d3ee);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: brandShift 6s linear infinite;
     }
     .brand::before {
       content: ""; width: 9px; height: 9px; border-radius: 50%;
       background: #34d399; box-shadow: 0 0 10px #34d399;
+      flex-shrink: 0;
+    }
+    @keyframes brandShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
     }
     .pill {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(94, 234, 212, 0.28);
       backdrop-filter: blur(8px);
       color: #fff; padding: 6px 12px; border-radius: 999px;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .wrap { padding: 0 14px; }
+
+    /* Pull-to-refresh Radar Sync Box */
+    .pull-sync {
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: height 0.22s ease, opacity 0.22s ease;
+      margin-bottom: 0;
+      border-radius: 18px;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.16), transparent 65%),
+        rgba(10, 16, 32, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pull-sync.visible {
+      margin-bottom: 12px;
+      opacity: 1;
+    }
+    .radar-ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      border-top-color: #22d3ee;
+      border-right-color: #a855f7;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
+      transition: transform 0.12s linear;
+    }
+    .pull-sync.syncing .radar-ring {
+      animation: radarSpin 0.9s linear infinite;
+    }
+    @keyframes radarSpin {
+      to { transform: rotate(360deg); }
+    }
+    .radar-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 10px #34d399;
+    }
+    .pull-text {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.4px; color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
     .card {
       background: var(--card); border-radius: 18px; padding: 14px;
       border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       margin-bottom: 12px;
     }
     .tabs {
@@ -62,85 +129,127 @@
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
-      flex: 0 0 auto; padding: 8px 15px; border-radius: 999px;
-      border: 1px solid #dbeafe; background: #f8fafc; color: #334155;
+      flex: 0 0 auto; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(6, 9, 19, 0.65); color: #cbd5e1;
       font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .tab.active {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      background: linear-gradient(135deg, #06b6d4, #6366f1, #a855f7);
       color: #fff; border-color: transparent;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .section-title { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .section-title { font-size: 14px; font-weight: 800; color: var(--text); }
     .range-list { display: flex; flex-direction: column; gap: 8px; }
     .range-card {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; border-radius: 14px;
-      border: 1px solid #e2e8f0;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(6, 9, 19, 0.68);
       cursor: pointer; transition: 0.15s;
     }
     .range-card:active {
       transform: scale(0.99);
-      background: #eff6ff;
+      background: rgba(34, 211, 238, 0.12);
       border-color: var(--primary);
     }
-    .range-prefix { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .range-prefix { font-size: 15px; font-weight: 800; color: #f8fafc; }
     .range-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .badge {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: #eff6ff; color: var(--primary-dark); border: 1px solid #bfdbfe;
+      background: rgba(34, 211, 238, 0.14); color: var(--primary); border: 1px solid rgba(34, 211, 238, 0.35);
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    .num-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge.svc-whatsapp { color: #4ade80; background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.38); }
+    .badge.svc-telegram { color: #38bdf8; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.38); }
+    .badge.svc-imo { color: #c084fc; background: rgba(192, 132, 252, 0.14); border-color: rgba(192, 132, 252, 0.38); }
+
+    .svc-icon { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; }
+
+    .num-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .back-btn {
-      background: #eff6ff; color: var(--primary-dark); border: 1px solid #bfdbfe;
+      background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .slot-list { display: flex; flex-direction: column; gap: 10px; }
     .slot-card {
       display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 10px; align-items: stretch;
       padding: 12px; border-radius: 15px;
-      border: 1px solid #e2e8f0;
-      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(6, 9, 19, 0.68);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .slot-num { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; color: #0f172a; }
-    .slot-meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .slot-card.num-copied {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.12);
+    }
+    .slot-num { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; color: #f8fafc; }
+    .slot-meta {
+      font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.35;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+    }
+    .svc-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0;
+    }
+    .svc-chip.svc-whatsapp { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.12); }
+    .svc-chip.svc-telegram { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.12); }
+    .svc-chip.svc-imo { color: #c084fc; border-color: rgba(192, 132, 252, 0.35); background: rgba(192, 132, 252, 0.12); }
+
+    .copied-tag {
+      display: inline-block; padding: 1px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; color: #34d399;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.38);
+    }
     .slot-actions { display: flex; gap: 6px; margin-top: 8px; }
     .mini-btn {
-      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      border: 1px solid rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.12); color: #22d3ee;
       border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .mini-btn:active { background: #eff6ff; border-color: var(--primary); }
+    .mini-btn.copied {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+    }
     .otp-box {
       background: var(--otp-bg); border: 1.5px solid var(--otp-border); color: var(--otp-text);
       border-radius: 13px; padding: 9px 10px; display: flex; flex-direction: column; justify-content: space-between;
       gap: 4px;
     }
     .otp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .otp-lbl { font-size: 10px; text-transform: uppercase; font-weight: 800; opacity: 0.85; }
+    .otp-lbl { font-size: 10px; text-transform: uppercase; font-weight: 800; opacity: 0.85; color: #cbd5e1; }
     .otp-copy-mini {
       border: 0; border-radius: 7px; padding: 3px 8px; font-size: 10px; font-weight: 700;
       background: var(--otp-btn); color: #fff; cursor: pointer;
     }
-    .otp-code { font-size: 19px; font-weight: 900; letter-spacing: 0.8px; line-height: 1.1; }
-    .otp-msg { font-size: 10px; line-height: 1.25; opacity: 0.92; word-break: break-word; max-height: 44px; overflow-y: auto; }
+    .otp-copy-mini.copied {
+      background: rgba(52, 211, 153, 0.25);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+    .otp-code { font-size: 19px; font-weight: 900; letter-spacing: 0.8px; line-height: 1.1; color: #34d399; }
+    .otp-msg { font-size: 10px; line-height: 1.25; opacity: 0.9; word-break: break-word; max-height: 44px; overflow-y: auto; color: #cbd5e1; }
     .actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
     .btn-primary {
       border: 0; border-radius: 12px; padding: 12px;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      background: linear-gradient(135deg, #06b6d4 0%, #6366f1 50%, #a855f7 100%);
       color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
     }
     .auth-row { display: flex; gap: 8px; margin-top: 8px; }
     input {
-      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 13px;
+      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 9, 19, 0.8); color: #fff; font-size: 13px; outline: none;
     }
     .hidden { display: none !important; }
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+      background: rgba(10, 15, 29, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(3, 1fr); z-index: 20;
     }
@@ -148,16 +257,17 @@
       border: 0; background: transparent; color: var(--muted);
       font-weight: 700; font-size: 13px; cursor: pointer; position: relative;
     }
-    .nav-btn.active { color: var(--primary); background: #eff6ff; }
+    .nav-btn.active { color: var(--primary); background: rgba(34, 211, 238, 0.08); }
     .nav-btn.active::after {
       content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
-      border-radius: 0 0 999px 999px; background: var(--primary);
+      border-radius: 0 0 999px 999px; background: linear-gradient(90deg, #22d3ee, #a855f7);
     }
-    .hist-item { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .hist-item { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; color: #f1f5f9; }
     .hist-item:last-child { border-bottom: 0; }
     .toast {
       position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(52, 211, 153, 0.45); color: #34d399;
+      padding: 8px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 700; z-index: 50; opacity: 0; transition: 0.2s; pointer-events: none;
     }
     .toast.show { opacity: 1; }
@@ -180,6 +290,13 @@
     </div>
 
     <div id="viewHome">
+      <div id="pullSyncBox" class="pull-sync" aria-hidden="true">
+        <div class="radar-ring" id="radarRing">
+          <div class="radar-dot"></div>
+        </div>
+        <div class="pull-text" id="pullSyncText">Pull down to sync ranges</div>
+      </div>
+
       <div class="card">
         <div class="tabs" id="serviceTabs"></div>
       </div>
@@ -246,6 +363,28 @@
     let activeSlots = [];
     let otpTimer = null;
     let toastTimer = null;
+
+    function getServiceIconSvg(serviceName) {
+      const low = String(serviceName || "").toLowerCase();
+      if (low.includes("whats")) {
+        return `<svg class="svc-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.17-1.36A10 10 0 1 0 12 2zm5.14 14.12c-.22.62-1.28 1.18-1.78 1.25-.47.07-1.08.1-1.75-.11-.4-.13-.92-.3-1.59-.59-2.8-1.21-4.63-4.03-4.77-4.22-.14-.19-1.14-1.52-1.14-2.9 0-1.38.72-2.06.98-2.34.26-.28.56-.35.75-.35h.54c.17 0 .41-.06.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.17-.3.38-.42.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.11.99 2.05 1.3 2.34 1.45.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.66.78 1.94.92.28.14.47.21.54.33.07.12.07.7-.15 1.32z"/></svg>`;
+      }
+      if (low.includes("tele")) {
+        return `<svg class="svc-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.6 2.8 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.3 4.8 3.6c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.2-.4-1.7-1.6-1.3z"/></svg>`;
+      }
+      if (low.includes("imo")) {
+        return `<svg class="svc-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.75 13.56L3 21l4.6-1.2A9 9 0 1 0 12 3zm-1 13.5h-2v-6h2v6zm0-7.2h-2V7.2h2v2.1zm4.5 7.2h-2v-3.5c0-.8-.3-1.3-1-1.3-.6 0-1 .4-1.2.8-.1.2-.1.5-.1.8v3.2h-2v-6h2v.8c.3-.5.9-1.1 2-1.1 1.5 0 2.3 1 2.3 3v3.1z"/></svg>`;
+      }
+      return `<svg class="svc-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>`;
+    }
+
+    function getServiceClass(serviceName) {
+      const low = String(serviceName || "").toLowerCase();
+      if (low.includes("whats")) return "svc-whatsapp";
+      if (low.includes("tele")) return "svc-telegram";
+      if (low.includes("imo")) return "svc-imo";
+      return "";
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -335,7 +474,7 @@
       tabs.forEach(t => {
         const btn = document.createElement("button");
         btn.className = `tab ${currentTab === t ? "active" : ""}`;
-        btn.textContent = t;
+        btn.innerHTML = `${t !== "All" && t !== "Other" ? getServiceIconSvg(t) : ""}<span>${t}</span>`;
         btn.onclick = () => {
           currentTab = t;
           renderServiceTabs();
@@ -360,6 +499,7 @@
       }
       box.innerHTML = "";
       list.forEach(item => {
+        const svcCls = getServiceClass(item.group || item.rawSid);
         const el = document.createElement("div");
         el.className = "range-card";
         el.innerHTML = `
@@ -367,7 +507,7 @@
             <div class="range-prefix">${item.range}</div>
             <div class="range-sub">${item.rawSid} • rid: ${item.rid}</div>
           </div>
-          <span class="badge">${item.group}</span>
+          <span class="badge ${svcCls}">${getServiceIconSvg(item.group || item.rawSid)}<span>${item.group}</span></span>
         `;
         el.onclick = () => openRangeAndGetThree(item);
         box.appendChild(el);
@@ -376,6 +516,11 @@
 
     async function loadLiveAccess() {
       const box = document.getElementById("rangesList");
+      const syncBox = document.getElementById("pullSyncBox");
+      const syncText = document.getElementById("pullSyncText");
+      syncBox.classList.add("visible", "syncing");
+      syncBox.style.height = "84px";
+      syncText.textContent = "Syncing active ranges...";
       box.innerHTML = `<div class="meta">Ranges লোড হচ্ছে...</div>`;
       try {
         const json = await apiReq("/liveaccess");
@@ -396,6 +541,12 @@
         renderRanges();
       } catch (e) {
         box.innerHTML = `<div class="meta">Error: ${e.message}</div>`;
+      } finally {
+        syncText.textContent = "Ranges synced";
+        setTimeout(() => {
+          syncBox.classList.remove("syncing", "visible");
+          syncBox.style.height = "0px";
+        }, 550);
       }
     }
 
@@ -404,20 +555,28 @@
       box.innerHTML = "";
       activeSlots.forEach((slot, idx) => {
         const hasOtp = Boolean(slot.otpCode || slot.otpMsg);
+        const svcName = slot.service || selectedRange?.group || selectedRange?.rawSid || "Service";
+        const svcCls = getServiceClass(svcName);
         const el = document.createElement("div");
-        el.className = "slot-card";
+        el.className = `slot-card ${slot.numCopied ? "num-copied" : ""}`;
         el.innerHTML = `
           <div>
             <div class="slot-num">${slot.fullNumber || slot.statusText || "—"}</div>
-            <div class="slot-meta">${slot.meta || `Slot ${idx + 1}`}</div>
+            <div class="slot-meta">
+              <span class="svc-chip ${svcCls}">${getServiceIconSvg(svcName)}<span>${svcName}</span></span>
+              <span>${slot.meta || `Slot ${idx + 1}`}</span>
+              ${slot.numCopied ? `<span class="copied-tag">✓ Copied</span>` : ""}
+            </div>
             <div class="slot-actions">
-              <button class="mini-btn" onclick="copySlotNumber(${idx})">Copy No.</button>
+              <button class="mini-btn ${slot.numCopied ? "copied" : ""}" onclick="copySlotNumber(${idx})">
+                ${slot.numCopied ? "✓ Copied" : "Copy No."}
+              </button>
             </div>
           </div>
           <div class="otp-box">
             <div class="otp-top">
               <span class="otp-lbl">OTP ${idx + 1}</span>
-              ${hasOtp ? `<button class="otp-copy-mini" onclick="copySlotOtp(${idx})">Copy</button>` : ""}
+              ${hasOtp ? `<button class="otp-copy-mini ${slot.otpCopied ? "copied" : ""}" onclick="copySlotOtp(${idx})">${slot.otpCopied ? "✓ Copied" : "Copy"}</button>` : ""}
             </div>
             <div class="otp-code">${slot.otpCode || (hasOtp ? "OTP" : "—")}</div>
             <div class="otp-msg">${slot.otpMsg || "Waiting..."}</div>
@@ -431,7 +590,9 @@
       selectedRange = item;
       document.getElementById("rangesSection").classList.add("hidden");
       document.getElementById("numberSection").classList.remove("hidden");
-      document.getElementById("activeServiceBadge").textContent = `${item.rawSid} • ${item.range}`;
+      const badge = document.getElementById("activeServiceBadge");
+      badge.className = `badge ${getServiceClass(item.group || item.rawSid)}`;
+      badge.innerHTML = `${getServiceIconSvg(item.group || item.rawSid)}<span>${item.rawSid} • ${item.range}</span>`;
       await allocateThreeNumbers();
     }
 
@@ -448,10 +609,13 @@
       activeSlots = Array.from({ length: SLOT_COUNT }, (_, i) => ({
         fullNumber: "",
         digits: "",
-        meta: `${selectedRange.rawSid} (${selectedRange.range}) • Slot ${i + 1}`,
+        service: selectedRange.group || selectedRange.rawSid,
+        meta: `${selectedRange.range} • Slot ${i + 1}`,
         statusText: "Allocating...",
         otpCode: "",
-        otpMsg: ""
+        otpMsg: "",
+        numCopied: false,
+        otpCopied: false
       }));
       renderSlots();
 
@@ -465,10 +629,13 @@
             activeSlots[i] = {
               fullNumber: full || digits,
               digits,
+              service: selectedRange.group || selectedRange.rawSid,
               meta: `${d.country || ""} ${d.operator || ""}`.trim() || `Slot ${i + 1}`,
               statusText: full || digits,
               otpCode: "",
-              otpMsg: ""
+              otpMsg: "",
+              numCopied: false,
+              otpCopied: false
             };
           } else {
             activeSlots[i].statusText = json?.message || "Out of stock";
@@ -508,7 +675,7 @@
           } else {
             hBox.innerHTML = otps.slice(0, 20).map(o => {
               const code = extractOtpCode(o.message);
-              return `<div class="hist-item"><strong>${o.number}</strong>${code ? ` • <span style="color:#059669;font-weight:800;">${code}</span>` : ""}<div class="meta">${o.message}</div></div>`;
+              return `<div class="hist-item"><strong>${o.number}</strong>${code ? ` • <span style="color:#34d399;font-weight:800;">${code}</span>` : ""}<div class="meta">${o.message}</div></div>`;
             }).join("");
           }
         }
@@ -516,14 +683,21 @@
     }
 
     function copySlotNumber(idx) {
-      const num = activeSlots[idx]?.fullNumber;
-      if (num) copyText(num, "Number");
+      const slot = activeSlots[idx];
+      const num = slot?.fullNumber;
+      if (num) {
+        copyText(num, "Number");
+        slot.numCopied = true;
+        renderSlots();
+      }
     }
 
     function copySlotOtp(idx) {
       const slot = activeSlots[idx];
       if (!slot) return;
       copyText(slot.otpCode || slot.otpMsg, "OTP");
+      slot.otpCopied = true;
+      renderSlots();
     }
 
     function switchTab(tab) {
@@ -533,6 +707,47 @@
       });
       if (tab === "history") pollOtp(true);
     }
+
+    // Touch Pull-to-Refresh Radar Sync on Home Ranges
+    let touchStartY = 0;
+    let pullDist = 0;
+    let isPulling = false;
+    const pullSyncBox = document.getElementById("pullSyncBox");
+    const radarRing = document.getElementById("radarRing");
+    const pullSyncText = document.getElementById("pullSyncText");
+
+    document.addEventListener("touchstart", (e) => {
+      if (window.scrollY <= 2 && !document.getElementById("viewHome").classList.contains("hidden")) {
+        touchStartY = e.touches[0].clientY;
+        isPulling = true;
+        pullDist = 0;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!isPulling) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (dy > 8 && window.scrollY <= 2) {
+        pullDist = Math.min(dy * 0.55, 96);
+        pullSyncBox.classList.add("visible");
+        pullSyncBox.style.height = `${pullDist}px`;
+        radarRing.style.transform = `rotate(${pullDist * 3.5}deg)`;
+        pullSyncText.textContent = pullDist >= 64 ? "Release to Sync Ranges" : "Pull down to sync ranges";
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchend", () => {
+      if (!isPulling) return;
+      isPulling = false;
+      if (pullDist >= 64) {
+        loadLiveAccess();
+      } else {
+        pullSyncBox.classList.remove("visible");
+        pullSyncBox.style.height = "0px";
+        radarRing.style.transform = "rotate(0deg)";
+      }
+      pullDist = 0;
+    });
 
     const saved = localStorage.getItem("mauthapi");
     if (saved) document.getElementById("apiKeyInput").value = saved;
