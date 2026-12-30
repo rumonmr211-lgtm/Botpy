@@ -8,31 +8,24 @@
   <style>
     :root {
       --bg-dark: #060913;
-      --card-bg: rgba(17, 25, 45, 0.68);
+      --card-bg: rgba(17, 25, 45, 0.72);
       --card-border: rgba(94, 234, 212, 0.16);
-      --card-border-copied: rgba(52, 211, 153, 0.55);
+      --card-copied: rgba(52, 211, 153, 0.55);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --cyan: #22d3ee;
       --violet: #a855f7;
       --mint: #34d399;
       --danger: #f87171;
-      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
     body {
       background:
         radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.14), transparent 38%),
         radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.10), transparent 42%),
         var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
@@ -41,38 +34,22 @@
       justify-content: center;
     }
 
-    .app {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
 
-    /* Header */
-    .header {
+    .header, .panel, .slot-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-radius: 18px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--shadow);
     }
 
-    .brand-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
+    .header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     .brand {
       font-size: 1.18rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
       background: linear-gradient(90deg, #22d3ee, #a855f7, #34d399, #22d3ee);
       background-size: 300% 100%;
       -webkit-background-clip: text;
@@ -85,410 +62,161 @@
       100% { background-position: 300% 50%; }
     }
 
-    .subtitle {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--mint);
-      box-shadow: 0 0 8px var(--mint);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .key-btn {
+    .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 0.75rem;
       font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 10px;
       cursor: pointer;
-      transition: 0.2s ease;
     }
 
-    .key-btn:active {
-      transform: scale(0.96);
-    }
+    .panel { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; }
+    .panel-title { font-size: 0.84rem; font-weight: 700; }
 
-    /* Slots Container */
-    .slots {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .range-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
 
-    /* Empty Placeholder */
-    .empty-card {
-      background: var(--card-bg);
-      border: 1px dashed rgba(34, 211, 238, 0.3);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 18px;
-      padding: 36px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      box-shadow: var(--glass-shadow);
-    }
-
-    .empty-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.18));
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-    }
-
-    .empty-title {
-      font-size: 0.96rem;
-      font-weight: 700;
+    .range-item {
+      width: 100%;
+      text-align: left;
+      background: rgba(6, 9, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-main);
-    }
-
-    .empty-desc {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Slot Card */
-    .slot-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 18px;
-      padding: 13px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--glass-shadow);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .slot-card.num-copied {
-      border-color: var(--card-border-copied);
-    }
-
-    .slot-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .slot-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.7rem;
-      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.18s ease;
     }
 
-    .copied-tag {
-      background: rgba(52, 211, 153, 0.16);
-      color: var(--mint);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 0.62rem;
-      font-weight: 700;
-      display: none;
+    .range-item:active { transform: scale(0.99); }
+    .range-item.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      color: #fff;
     }
 
-    .slot-card.num-copied .copied-tag {
-      display: inline-block;
-    }
+    .range-tag { font-size: 0.7rem; color: var(--cyan); }
 
-    .phone-num {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #ffffff;
-      word-break: break-all;
-    }
+    .slots { display: flex; flex-direction: column; gap: 10px; }
+    .slot-card { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .slot-card.copied-slot { border-color: var(--card-copied); }
 
-    .copy-no-btn {
+    .slot-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+    .slot-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .copied-badge { display: none; font-size: 0.62rem; color: var(--mint); background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.35); padding: 1px 6px; border-radius: 6px; }
+    .slot-card.copied-slot .copied-badge { display: inline-block; }
+
+    .phone { font-size: 1rem; font-weight: 700; color: #fff; word-break: break-all; }
+
+    .copy-no {
       align-self: flex-start;
       background: rgba(34, 211, 238, 0.12);
       border: 1px solid rgba(34, 211, 238, 0.32);
       color: var(--cyan);
+      border-radius: 9px;
+      padding: 5px 11px;
       font-size: 0.74rem;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 9px;
       cursor: pointer;
-      transition: 0.2s ease;
     }
 
-    .copy-no-btn.copied {
-      background: rgba(52, 211, 153, 0.2);
+    .copy-no.copied, .copy-otp.copied {
+      background: rgba(52, 211, 153, 0.22);
       border-color: rgba(52, 211, 153, 0.55);
       color: var(--mint);
     }
 
-    /* OTP Box */
     .otp-box {
-      min-width: 118px;
-      background: rgba(10, 15, 29, 0.65);
+      min-width: 116px;
+      background: rgba(10, 15, 29, 0.68);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
       padding: 9px 10px;
+      text-align: center;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      text-align: center;
-      transition: 0.25s ease;
-    }
-
-    .otp-box.received {
-      background: rgba(52, 211, 153, 0.12);
-      border-color: rgba(52, 211, 153, 0.55);
-      box-shadow: 0 0 18px rgba(52, 211, 153, 0.14);
-    }
-
-    .otp-label {
-      font-size: 0.64rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    .otp-code {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--mint);
-    }
-
-    .otp-waiting {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
       gap: 5px;
     }
 
-    .copy-otp-btn {
+    .otp-box.received { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.12); }
+    .otp-code { font-size: 1.04rem; font-weight: 800; color: var(--mint); letter-spacing: 1px; }
+    .otp-wait { font-size: 0.72rem; color: var(--text-muted); }
+
+    .copy-otp {
       width: 100%;
       background: linear-gradient(135deg, #10b981, #059669);
       border: none;
-      color: #ffffff;
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 8px;
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 8px;
       cursor: pointer;
-      transition: 0.2s ease;
     }
 
-    .copy-otp-btn.copied {
-      background: rgba(52, 211, 153, 0.25);
-      color: var(--mint);
-      border: 1px solid rgba(52, 211, 153, 0.5);
-    }
-
-    /* Primary Bottom Button */
     .main-btn {
-      margin-top: 4px;
       width: 100%;
       border: none;
       border-radius: 16px;
       padding: 15px;
       font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
-      color: #ffffff;
+      color: #fff;
       background: linear-gradient(135deg, #06b6d4 0%, #6366f1 50%, #a855f7 100%);
       box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
-    .main-btn:active {
-      transform: scale(0.98);
-    }
+    .status { font-size: 0.76rem; color: var(--text-muted); text-align: center; min-height: 18px; }
+    .status.err { color: var(--danger); }
 
-    .main-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Status / Error */
-    .status-bar {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-align: center;
-      min-height: 18px;
-    }
-
-    .status-bar.error {
-      color: var(--danger);
-    }
-
-    /* Modal for Override Key */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 340px;
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal h3 {
-      font-size: 1rem;
-      color: var(--text-main);
-    }
-
-    .modal input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .modal input:focus {
-      border-color: var(--cyan);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .btn-save {
-      background: linear-gradient(135deg, #22d3ee, #6366f1);
-      border: none;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      color: var(--mint);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.25s ease;
-      z-index: 200;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 340px; background: #0f172a; border: 1px solid var(--card-border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); color: #fff; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-save { background: linear-gradient(135deg, #22d3ee, #6366f1); border: none; color: #fff; border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Header -->
     <div class="header">
-      <div class="brand-wrap">
+      <div>
         <div class="brand">Voltx SMS Hub</div>
-        <div class="subtitle">
-          <span class="live-dot"></span>
-          <span id="keyStatus">Ready</span>
-        </div>
+        <div class="sub" id="keyLabel">Default Key Active</div>
       </div>
-      <button class="key-btn" id="openKeyBtn">Override Key</button>
+      <button class="btn-ghost" id="openKeyBtn">Override Key</button>
     </div>
 
-    <!-- Slots Area -->
-    <div class="slots" id="slotsContainer">
-      <div class="empty-card">
-        <div class="empty-icon">📱</div>
-        <div class="empty-title">No Active Numbers</div>
-        <div class="empty-desc">Tap <strong>Get 3 Numbers</strong> below to allocate 3 live numbers and start waiting for SMS/OTP.</div>
+    <div class="panel">
+      <div class="panel-top">
+        <span class="panel-title">Active Ranges</span>
+        <button class="btn-ghost" id="refreshRangesBtn">Refresh</button>
+      </div>
+      <div class="range-list" id="rangeList">
+        <div class="sub">Loading ranges...</div>
       </div>
     </div>
 
-    <!-- Primary Action Button -->
-    <button class="main-btn" id="actionBtn">Get 3 Numbers</button>
-
-    <!-- Status Bar -->
-    <div class="status-bar" id="statusBar"></div>
+    <div class="slots" id="slots"></div>
+    <button class="main-btn" id="changeBtn">Change Number</button>
+    <div class="status" id="status"></div>
   </div>
 
-  <!-- Override Key Modal -->
-  <div class="modal-backdrop" id="keyModal">
+  <div class="modal-bg" id="keyModal">
     <div class="modal">
       <h3>Override API Key</h3>
-      <input type="text" id="apiKeyInput" placeholder="Enter mauthapi key" />
+      <input type="text" id="keyInput" placeholder="Enter mauthapi key" />
       <div class="modal-actions">
         <button class="btn-ghost" id="closeKeyBtn">Cancel</button>
         <button class="btn-save" id="saveKeyBtn">Save</button>
@@ -496,257 +224,194 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast">Copied!</div>
-
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    tg?.ready?.();
+    tg?.expand?.();
 
     const DEFAULT_KEY = "M47YM3SUBFW";
     const API_BASE = "https://api.2oo9.cloud";
     const SLOT_COUNT = 3;
-    const POLL_INTERVAL_MS = 4000;
 
     let apiKey = localStorage.getItem("voltx_api_key") || DEFAULT_KEY;
-    let slots = []; // { id, number, range, otp, numCopied, otpCopied }
+    let selectedRange = "";
+    let slots = [];
     let pollTimer = null;
-    let isLoading = false;
 
-    const slotsContainer = document.getElementById("slotsContainer");
-    const actionBtn = document.getElementById("actionBtn");
-    const statusBar = document.getElementById("statusBar");
-    const keyStatus = document.getElementById("keyStatus");
-    const toast = document.getElementById("toast");
-
+    const rangeListEl = document.getElementById("rangeList");
+    const slotsEl = document.getElementById("slots");
+    const statusEl = document.getElementById("status");
+    const keyLabel = document.getElementById("keyLabel");
     const keyModal = document.getElementById("keyModal");
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    document.getElementById("openKeyBtn").addEventListener("click", () => {
-      apiKeyInput.value = apiKey;
-      keyModal.classList.add("open");
-    });
-    document.getElementById("closeKeyBtn").addEventListener("click", () => {
-      keyModal.classList.remove("open");
-    });
-    document.getElementById("saveKeyBtn").addEventListener("click", () => {
-      const val = apiKeyInput.value.trim();
-      apiKey = val || DEFAULT_KEY;
-      localStorage.setItem("voltx_api_key", apiKey);
-      updateKeyStatus();
-      keyModal.classList.remove("open");
-      showToast("API Key updated");
-    });
+    const keyInput = document.getElementById("keyInput");
 
-    function updateKeyStatus() {
-      keyStatus.textContent = apiKey === DEFAULT_KEY ? "Default Key Active" : "Custom Key Active";
+    function updateKeyLabel() {
+      keyLabel.textContent = apiKey === DEFAULT_KEY ? "Default Key Active" : "Custom Key Active";
     }
-    updateKeyStatus();
+    updateKeyLabel();
 
-    function haptic() {
-      try {
-        tg?.HapticFeedback?.impactOccurred("light");
-      } catch (_) {}
+    function setStatus(msg, isErr = false) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle("err", isErr);
     }
 
-    let toastTimeout;
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove("show"), 1800);
-    }
-
-    function setStatus(msg, isError = false) {
-      statusBar.textContent = msg;
-      statusBar.classList.toggle("error", isError);
-    }
-
-    function stopPolling() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    }
-
-    async function copyText(text, onDone, label = "Copied!") {
+    async function copyVal(text, done) {
       try {
         await navigator.clipboard.writeText(text);
       } catch (_) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
+        const t = document.createElement("textarea");
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
         document.execCommand("copy");
-        document.body.removeChild(ta);
+        document.body.removeChild(t);
       }
-      haptic();
-      showToast(label);
-      if (onDone) onDone();
+      tg?.HapticFeedback?.impactOccurred?.("light");
+      done?.();
     }
 
-    function renderSlots() {
-      if (slots.length === 0) {
-        slotsContainer.innerHTML = `
-          <div class="empty-card">
-            <div class="empty-icon">📱</div>
-            <div class="empty-title">No Active Numbers</div>
-            <div class="empty-desc">Tap <strong>Get 3 Numbers</strong> below to allocate 3 live numbers and start waiting for SMS/OTP.</div>
-          </div>
-        `;
-        actionBtn.textContent = "Get 3 Numbers";
+    function renderRanges(list) {
+      rangeListEl.innerHTML = "";
+      if (!list.length) {
+        rangeListEl.innerHTML = `<div class="sub">No ranges returned.</div>`;
         return;
       }
 
-      actionBtn.textContent = "Change Number";
-      slotsContainer.innerHTML = "";
+      list.forEach((item) => {
+        const val = typeof item === "string" ? item : (item.range || item.id || item.name || "");
+        if (!val) return;
+        const label = typeof item === "object" && item.name ? item.name : val;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `range-item ${selectedRange === val ? "active" : ""}`;
+        btn.innerHTML = `<span>${label}</span><span class="range-tag">Tap → 3 Nos</span>`;
+        btn.addEventListener("click", () => {
+          selectedRange = val;
+          renderRanges(list);
+          tg?.HapticFeedback?.impactOccurred?.("light");
+          allocateAll();
+        });
+        rangeListEl.appendChild(btn);
+      });
+    }
 
-      slots.forEach((slot, idx) => {
+    function render() {
+      slotsEl.innerHTML = "";
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const s = slots[i] || { number: "—", id: "", otp: "", numCopied: false, otpCopied: false };
         const card = document.createElement("div");
-        card.className = `slot-card ${slot.numCopied ? "num-copied" : ""}`;
-
-        const hasOtp = Boolean(slot.otp);
-
+        card.className = `slot-card ${s.numCopied ? "copied-slot" : ""}`;
         card.innerHTML = `
           <div class="slot-left">
-            <div class="slot-meta">
-              <span>Slot ${idx + 1}${slot.range ? " • " + slot.range : ""}</span>
-              <span class="copied-tag">✓ Copied</span>
+            <div class="slot-label">
+              <span>Slot ${i + 1}</span>
+              <span class="copied-badge">✓ Copied</span>
             </div>
-            <div class="phone-num">${slot.number}</div>
-            <button class="copy-no-btn ${slot.numCopied ? "copied" : ""}" data-type="num" data-idx="${idx}">
-              ${slot.numCopied ? "✓ Copied" : "Copy No."}
+            <div class="phone">${s.number}</div>
+            <button class="copy-no ${s.numCopied ? "copied" : ""}" ${s.number === "—" ? "disabled" : ""}>
+              ${s.numCopied ? "✓ Copied" : "Copy No."}
             </button>
           </div>
-          <div class="otp-box ${hasOtp ? "received" : ""}">
-            <div class="otp-label">OTP ${idx + 1}</div>
-            ${
-              hasOtp
-                ? `<div class="otp-code">${slot.otp}</div>
-                   <button class="copy-otp-btn ${slot.otpCopied ? "copied" : ""}" data-type="otp" data-idx="${idx}">
-                     ${slot.otpCopied ? "✓ Copied" : "Copy"}
-                   </button>`
-                : `<div class="otp-waiting">Waiting...</div>`
+          <div class="otp-box ${s.otp ? "received" : ""}">
+            <div class="slot-label">OTP ${i + 1}</div>
+            ${s.otp
+              ? `<div class="otp-code">${s.otp}</div>
+                 <button class="copy-otp ${s.otpCopied ? "copied" : ""}">
+                   ${s.otpCopied ? "✓ Copied" : "Copy"}
+                 </button>`
+              : `<div class="otp-wait">Waiting...</div>`
             }
           </div>
         `;
 
-        slotsContainer.appendChild(card);
-      });
-
-      slotsContainer.querySelectorAll("button[data-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.idx);
-          const type = btn.dataset.type;
-          const slot = slots[idx];
-          if (!slot) return;
-
-          if (type === "num") {
-            copyText(slot.number, () => {
-              slot.numCopied = true;
-              renderSlots();
-            }, "Number copied!");
-          } else if (type === "otp" && slot.otp) {
-            copyText(slot.otp, () => {
-              slot.otpCopied = true;
-              renderSlots();
-            }, "OTP copied!");
-          }
+        card.querySelector(".copy-no")?.addEventListener("click", () => {
+          if (!s.number || s.number === "—") return;
+          copyVal(s.number, () => { s.numCopied = true; render(); });
         });
-      });
+
+        card.querySelector(".copy-otp")?.addEventListener("click", () => {
+          if (!s.otp) return;
+          copyVal(s.otp, () => { s.otpCopied = true; render(); });
+        });
+
+        slotsEl.appendChild(card);
+      }
     }
 
-    async function allocateSingleNumber() {
-      const url = `${API_BASE}/mauthapi/getNumber?apikey=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+    async function loadRanges() {
+      setStatus("Loading ranges...");
+      try {
+        const res = await fetch(`${API_BASE}/mauthapi/getRanges?apikey=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.ranges || data.data || []);
+        renderRanges(list);
+        setStatus(list.length ? "Tap any range to get 3 numbers." : "No ranges returned.");
+      } catch (e) {
+        rangeListEl.innerHTML = `<div class="sub">Failed to load ranges.</div>`;
+        setStatus("Failed to load ranges.", true);
+      }
+    }
 
+    async function fetchOneNumber(range) {
+      const q = new URLSearchParams({ apikey: apiKey });
+      if (range) q.set("range", range);
+      const res = await fetch(`${API_BASE}/mauthapi/getNumber?${q.toString()}`);
+      const data = await res.json();
       const number = data.number || data.phone || data.data?.number || "";
       const id = data.id || data.order_id || data.data?.id || number;
-      const range = data.range || data.country || data.service || "";
-
-      if (!number) {
-        throw new Error(data.message || data.error || "No number returned");
-      }
-
-      return { id, number, range, otp: null, numCopied: false, otpCopied: false };
+      if (!number) throw new Error(data.message || data.error || "No number");
+      return { id, number, otp: "", numCopied: false, otpCopied: false };
     }
 
-    async function checkOtpForSlot(slot) {
-      if (slot.otp) return;
-      try {
-        const url = `${API_BASE}/mauthapi/getSms?apikey=${encodeURIComponent(apiKey)}&id=${encodeURIComponent(slot.id)}&number=${encodeURIComponent(slot.number)}`;
-        const res = await fetch(url);
-        if (!res.ok) return;
+    async function pollOtps() {
+      const pending = slots.filter((s) => s && s.number !== "—" && !s.otp);
+      if (!pending.length) return;
+      await Promise.allSettled(pending.map(async (s) => {
+        const q = new URLSearchParams({ apikey: apiKey, id: s.id, number: s.number });
+        const res = await fetch(`${API_BASE}/mauthapi/getSms?${q.toString()}`);
         const data = await res.json();
-
-        const code = data.otp || data.code || data.sms || data.data?.otp || data.data?.code || null;
+        const code = data.otp || data.code || data.sms || data.data?.otp || data.data?.code || "";
         if (code) {
-          slot.otp = String(code);
-          haptic();
-          renderSlots();
+          s.otp = String(code);
+          tg?.HapticFeedback?.notificationOccurred?.("success");
+          render();
         }
-      } catch (_) {}
+      }));
     }
 
-    function startPolling() {
-      stopPolling();
-      pollTimer = setInterval(() => {
-        if (slots.length === 0) return;
-        const pending = slots.filter((s) => !s.otp);
-        if (pending.length === 0) {
-          stopPolling();
-          setStatus("All OTPs received.");
-          return;
-        }
-        pending.forEach((slot) => checkOtpForSlot(slot));
-      }, POLL_INTERVAL_MS);
+    async function allocateAll() {
+      clearInterval(pollTimer);
+      setStatus(`Allocating 3 numbers${selectedRange ? " (" + selectedRange + ")" : ""}...`);
+      const results = await Promise.allSettled(
+        Array.from({ length: SLOT_COUNT }, () => fetchOneNumber(selectedRange))
+      );
+      slots = results.map((r) =>
+        r.status === "fulfilled" ? r.value : { number: "—", id: "", otp: "", numCopied: false, otpCopied: false }
+      );
+      render();
+      const ok = slots.filter((s) => s.number !== "—").length;
+      setStatus(ok ? `Allocated ${ok}/3 numbers. Polling OTP...` : "Allocation failed.", !ok);
+      pollTimer = setInterval(pollOtps, 4000);
     }
 
-    async function allocateThreeNumbers() {
-      if (isLoading) return;
-      isLoading = true;
-      stopPolling();
-      actionBtn.disabled = true;
-      actionBtn.textContent = "Allocating 3 Numbers...";
-      setStatus("Requesting 3 live numbers...");
+    document.getElementById("refreshRangesBtn").addEventListener("click", loadRanges);
+    document.getElementById("changeBtn").addEventListener("click", allocateAll);
 
-      try {
-        const results = await Promise.allSettled(
-          Array.from({ length: SLOT_COUNT }, () => allocateSingleNumber())
-        );
-
-        const allocated = results
-          .filter((r) => r.status === "fulfilled")
-          .map((r) => r.value);
-
-        if (allocated.length === 0) {
-          const errMsg = results[0]?.reason?.message || "Failed to allocate numbers";
-          setStatus(errMsg, true);
-          slots = [];
-        } else {
-          slots = allocated;
-          setStatus(`Allocated ${allocated.length}/${SLOT_COUNT} numbers. Listening for OTP...`);
-          startPolling();
-        }
-      } catch (err) {
-        setStatus(err.message || "Network error", true);
-      } finally {
-        isLoading = false;
-        actionBtn.disabled = false;
-        renderSlots();
-      }
-    }
-
-    actionBtn.addEventListener("click", () => {
-      haptic();
-      allocateThreeNumbers();
+    document.getElementById("openKeyBtn").addEventListener("click", () => {
+      keyInput.value = apiKey;
+      keyModal.classList.add("open");
+    });
+    document.getElementById("closeKeyBtn").addEventListener("click", () => keyModal.classList.remove("open"));
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      apiKey = keyInput.value.trim() || DEFAULT_KEY;
+      localStorage.setItem("voltx_api_key", apiKey);
+      updateKeyLabel();
+      keyModal.classList.remove("open");
+      loadRanges();
     });
 
-    renderSlots();
+    render();
+    loadRanges();
   </script>
 </body>
 </html>
