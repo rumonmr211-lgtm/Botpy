@@ -155,7 +155,7 @@
 
     /* ===== Liquid Topbar ===== */
     .topbar {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: linear-gradient(135deg, rgba(12, 23, 49, 0.82), rgba(18, 33, 68, 0.75));
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -164,6 +164,7 @@
       margin-bottom: 12px;
       box-shadow: 0 8px 32px rgba(4, 9, 21, 0.6);
     }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; }
     .brand {
       font-size: 19px; font-weight: 800; letter-spacing: 0.4px;
       display: flex; align-items: center; gap: 8px;
@@ -191,15 +192,20 @@
       border: 1px solid rgba(34, 211, 238, 0.35);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #e2e8f0; padding: 6px 12px; border-radius: 999px;
+      color: #e2e8f0; padding: 6px 11px; border-radius: 999px;
       font-size: 12px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
       box-shadow: inset 0 0 8px rgba(34, 211, 238, 0.15);
       transition: all 0.25s ease;
     }
     .pill:hover, .pill:active {
       border-color: #a855f7;
       box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+    .pill.muted {
+      opacity: 0.65;
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
     }
     .wrap { padding: 0 14px; }
 
@@ -538,10 +544,13 @@
 
   <div class="topbar">
     <div class="brand">Voltx SMS Hub</div>
-    <button class="pill" onclick="toggleKeyBox()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3M15.5 7.5L14 6H9.5"/></svg>
-      Override Key
-    </button>
+    <div class="topbar-actions">
+      <button id="soundToggleBtn" class="pill" type="button" onclick="toggleSound()">Sound: ON</button>
+      <button class="pill" onclick="toggleKeyBox()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3M15.5 7.5L14 6H9.5"/></svg>
+        Override Key
+      </button>
+    </div>
   </div>
 
   <div class="wrap">
@@ -653,6 +662,7 @@
     const DEFAULT_MAUTHAPI = "M47YM3SUBFW";
     const ALLOWED_SERVICES = ["All", "WhatsApp", "Telegram", "IMO", "Facebook"];
     const SLOT_COUNT = 3;
+    const SOUND_KEY = "voltx_otp_sound_enabled";
 
     let allRanges = [];
     let currentTab = "All";
@@ -660,6 +670,67 @@
     let activeSlots = [];
     let otpTimer = null;
     let toastTimer = null;
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
+    let seenOtpKeys = new Set();
+    let hasPolledOtpOnce = false;
+
+    function updateSoundButton() {
+      const btn = document.getElementById("soundToggleBtn");
+      if (!btn) return;
+      btn.textContent = soundEnabled ? "Sound: ON" : "Sound: OFF";
+      btn.classList.toggle("muted", !soundEnabled);
+    }
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Soft Dual Chime ("টি-টিং~")
+    function playSoftDualChime() {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [
+          { freq: 523.25, start: 0, dur: 0.11, peak: 0.12 },
+          { freq: 783.99, start: 0.11, dur: 0.22, peak: 0.14 }
+        ];
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.0001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(n.peak, now + n.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.03);
+        });
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, String(soundEnabled));
+      updateSoundButton();
+      if (soundEnabled) {
+        ensureAudioContext();
+        playSoftDualChime();
+        showToast("OTP Sound ON");
+      } else {
+        showToast("OTP Sound OFF");
+      }
+    }
 
     function getServiceIconSvg(serviceName) {
       const low = String(serviceName || "").toLowerCase();
@@ -925,6 +996,7 @@
     }
 
     async function openRangeAndGetThree(item) {
+      ensureAudioContext();
       selectedRange = item;
       document.getElementById("rangesSection").classList.add("hidden");
       document.getElementById("numberSection").classList.remove("hidden");
@@ -994,6 +1066,20 @@
         const json = await apiReq("/success-otp");
         const otps = json?.data?.otps || [];
         let changed = false;
+        let newOtpArrived = false;
+
+        const currentKeys = otps.map(o => `${String(o.number || "").replace(/\D/g, "")}|${String(o.message || "")}`);
+        if (!hasPolledOtpOnce) {
+          currentKeys.forEach(k => seenOtpKeys.add(k));
+          hasPolledOtpOnce = true;
+        } else {
+          currentKeys.forEach(k => {
+            if (!seenOtpKeys.has(k)) {
+              seenOtpKeys.add(k);
+              newOtpArrived = true;
+            }
+          });
+        }
 
         activeSlots.forEach(slot => {
           if (!slot.digits) return;
@@ -1005,6 +1091,7 @@
           }
         });
         if (changed) renderSlots();
+        if (newOtpArrived) playSoftDualChime();
 
         if (renderHistory || !document.getElementById("viewHistory").classList.contains("hidden")) {
           const hBox = document.getElementById("historyList");
@@ -1087,6 +1174,7 @@
       pullDist = 0;
     });
 
+    updateSoundButton();
     const saved = localStorage.getItem("mauthapi");
     if (saved) document.getElementById("apiKeyInput").value = saved;
     loadLiveAccess();
